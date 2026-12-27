@@ -1,0 +1,112 @@
+{
+  "product": "bytedrift",
+  "tagline": "See the byte changes your diff hides, and put them back.",
+  "install": "npx bytedrift",
+  "url": "https://bytedrift.pages.dev",
+  "accent": "#a3e635",
+  "og": {
+    "command": "npx bytedrift",
+    "text": "\u001b[2m   FILE             CHANGE        WAS           NOW\u001b[0m\n \u001b[31m✗\u001b[0m \u001b[1mbuild.cmd        \u001b[0mline-endings  \u001b[2mcrlf          \u001b[0mmixed (1 of 16 lines)\n \u001b[31m✗\u001b[0m \u001b[1mlabels.ini       \u001b[0mbom           \u001b[2mbom           \u001b[0mnone\n \u001b[31m✗\u001b[0m \u001b[1msrc/Billing.pas  \u001b[0mencoding      \u001b[2mlegacy 8-bit  \u001b[0mutf-8\n \u001b[31m✗\u001b[0m \u001b[1msrc/Billing.pas  \u001b[0mline-endings  \u001b[2mcrlf          \u001b[0mlf\n \u001b[31m✗\u001b[0m \u001b[1msrc/auth.js      \u001b[0minvisible     \u001b[2m-             \u001b[0mU+200B zero width space at 2:30\n\n\u001b[31m5 hidden changes\u001b[0m in 4 of 4 files compared\n4 can be restored with --fix\n"
+  },
+  "scenes": [
+    {
+      "title": "Four one-line edits",
+      "caption": "An agent changed one line in each file. The diff says otherwise, but not why.",
+      "hold": 5000,
+      "steps": [
+        {
+          "type": "command",
+          "text": "git diff --stat"
+        },
+        {
+          "type": "output",
+          "text": " build.cmd       |  4 ++--\n labels.ini      |  4 ++--\n src/Billing.pas | 56 ++++++++++++++++++++++++++++----------------------------\n src/auth.js     |  2 +-\n 4 files changed, 33 insertions(+), 33 deletions(-)\n"
+        }
+      ]
+    },
+    {
+      "title": "What really changed",
+      "caption": "Encoding, line endings, a BOM and an invisible character in an access check.",
+      "hold": 7500,
+      "steps": [
+        {
+          "type": "command",
+          "text": "npx bytedrift"
+        },
+        {
+          "type": "output",
+          "text": "\u001b[2m   FILE             CHANGE        WAS           NOW\u001b[0m\n \u001b[31m✗\u001b[0m \u001b[1mbuild.cmd        \u001b[0mline-endings  \u001b[2mcrlf          \u001b[0mmixed (1 of 16 lines)\n \u001b[31m✗\u001b[0m \u001b[1mlabels.ini       \u001b[0mbom           \u001b[2mbom           \u001b[0mnone\n \u001b[31m✗\u001b[0m \u001b[1msrc/Billing.pas  \u001b[0mencoding      \u001b[2mlegacy 8-bit  \u001b[0mutf-8\n \u001b[31m✗\u001b[0m \u001b[1msrc/Billing.pas  \u001b[0mline-endings  \u001b[2mcrlf          \u001b[0mlf\n \u001b[31m✗\u001b[0m \u001b[1msrc/auth.js      \u001b[0minvisible     \u001b[2m-             \u001b[0mU+200B zero width space at 2:30\n\n\u001b[31m5 hidden changes\u001b[0m in 4 of 4 files compared\n4 can be restored with --fix\n"
+        }
+      ]
+    },
+    {
+      "title": "Put the bytes back",
+      "caption": "--fix restores the original conventions and keeps the edits. Text is never touched.",
+      "hold": 7000,
+      "steps": [
+        {
+          "type": "command",
+          "text": "npx bytedrift --fix"
+        },
+        {
+          "type": "output",
+          "text": " \u001b[32m✓\u001b[0m \u001b[1mbuild.cmd\u001b[0m  restored line-endings\n \u001b[32m✓\u001b[0m \u001b[1mlabels.ini\u001b[0m  restored bom\n \u001b[32m✓\u001b[0m \u001b[1msrc/Billing.pas\u001b[0m  restored encoding, line-endings\n\n\u001b[2m   FILE         CHANGE     WAS  NOW\u001b[0m\n \u001b[31m✗\u001b[0m \u001b[1msrc/auth.js  \u001b[0minvisible  \u001b[2m-    \u001b[0mU+200B zero width space at 2:30\n\n\u001b[31m1 hidden change left\u001b[0m in 1 of 4 files compared\n"
+        },
+        {
+          "type": "pause",
+          "ms": 1500
+        },
+        {
+          "type": "command",
+          "text": "git diff --stat"
+        },
+        {
+          "type": "output",
+          "text": " build.cmd       | 2 +-\n labels.ini      | 2 +-\n src/Billing.pas | 2 +-\n src/auth.js     | 2 +-\n 4 files changed, 4 insertions(+), 4 deletions(-)\n"
+        }
+      ]
+    },
+    {
+      "title": "Stop it at the commit",
+      "caption": "The pre-commit hook blocks what is left: the zero width space.",
+      "hold": 5500,
+      "steps": [
+        {
+          "type": "command",
+          "text": "npx bytedrift --install-hook"
+        },
+        {
+          "type": "output",
+          "text": "Wrote .git/hooks/pre-commit\n"
+        },
+        {
+          "type": "pause",
+          "ms": 600
+        },
+        {
+          "type": "command",
+          "text": "git commit -am \"raise late fee\""
+        },
+        {
+          "type": "output",
+          "text": "\u001b[2m   FILE         CHANGE     WAS  NOW\u001b[0m\n \u001b[31m✗\u001b[0m \u001b[1msrc/auth.js  \u001b[0minvisible  \u001b[2m-    \u001b[0mU+200B zero width space at 2:30\n\n\u001b[31m1 hidden change\u001b[0m in 1 of 4 files compared\n"
+        }
+      ]
+    },
+    {
+      "title": "Use it in scripts",
+      "caption": "--json prints every finding. Exit code 1 means there is something to look at.",
+      "hold": 4000,
+      "steps": [
+        {
+          "type": "command",
+          "text": "npx bytedrift --json -- build.cmd | jq '.findings[0]'"
+        },
+        {
+          "type": "output",
+          "text": "{\n  \"file\": \"build.cmd\",\n  \"kind\": \"line-endings\",\n  \"from\": \"crlf\",\n  \"to\": \"mixed\",\n  \"detail\": \"1 of 16 lines\",\n  \"fixable\": true\n}\n"
+        }
+      ]
+    }
+  ]
+}
