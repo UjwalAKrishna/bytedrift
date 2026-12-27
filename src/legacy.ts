@@ -42,21 +42,47 @@ export function canonicalLegacyName(label: string): string | null {
   }
 }
 
+const tables = new Map<string, (string | null)[]>();
+
+/**
+ * Characters of bytes 0x80 to 0xFF in a single-byte encoding. Bytes below 0x80 are
+ * ASCII and never go through TextDecoder: Node.js 22 swaps control characters in ibm866.
+ */
+function highTable(encoding: string): (string | null)[] {
+  const cached = tables.get(encoding);
+  if (cached !== undefined) return cached;
+  const decoder = new TextDecoder(encoding, { fatal: true });
+  const table = Array.from({ length: 128 }, (_, index) => {
+    if (encoding === "windows-1252" && index < 32) {
+      return WINDOWS_1252_HIGH[index] ?? null;
+    }
+    try {
+      return decoder.decode(Uint8Array.of(0x80 + index));
+    } catch {
+      return null;
+    }
+  });
+  tables.set(encoding, table);
+  return table;
+}
+
 /** Returns null when the bytes are not valid in the encoding. */
 export function decodeLegacy(bytes: Buffer, encoding: string): string | null {
-  if (encoding === "windows-1252") {
-    return bytes
-      .toString("latin1")
-      .replace(
-        /[\u0080-\u009f]/g,
-        (c) => WINDOWS_1252_HIGH[c.charCodeAt(0) - 0x80] ?? c,
-      );
+  if (MULTI_BYTE.has(encoding)) {
+    try {
+      return new TextDecoder(encoding, { fatal: true }).decode(bytes);
+    } catch {
+      return null;
+    }
   }
-  try {
-    return new TextDecoder(encoding, { fatal: true }).decode(bytes);
-  } catch {
-    return null;
-  }
+  const table = highTable(encoding);
+  let valid = true;
+  const text = bytes.toString("latin1").replace(/[\x80-\xff]/g, (char) => {
+    const decoded = table[char.charCodeAt(0) - 0x80] ?? null;
+    if (decoded === null) valid = false;
+    return decoded ?? "";
+  });
+  return valid ? text : null;
 }
 
 const encoders = new Map<string, Map<string, Buffer>>();
