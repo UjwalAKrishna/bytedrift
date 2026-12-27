@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bytedrift: see and undo the byte changes your diff hides</title>
+<meta name="description" content="Command line check for changes a normal diff hides: encoding, BOM, line endings, final newline, file mode and invisible characters. Restores the original bytes and keeps your edit.">
+<link rel="canonical" href="https://bytedrift.pages.dev/">
+<meta name="theme-color" content="#05070a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f8f7" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="bytedrift: the byte changes your diff hides">
+<meta property="og:description" content="Find encoding, BOM, line-ending and invisible character changes made by agents and editors, and put the original bytes back.">
+<meta property="og:url" content="https://bytedrift.pages.dev/">
+<meta property="og:image" content="https://bytedrift.pages.dev/og-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="bytedrift report listing five hidden changes in four files">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="bytedrift: the byte changes your diff hides">
+<meta name="twitter:description" content="Find encoding, BOM, line-ending and invisible character changes made by agents and editors, and put the original bytes back.">
+<meta name="twitter:image" content="https://bytedrift.pages.dev/og-preview.png">
+<link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
+<link rel="stylesheet" href="terminal-player.css?v=1">
+<link rel="stylesheet" href="styles.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "bytedrift",
+  "description": "Command line check for changes a normal diff hides: encoding, BOM, line endings, final newline, file mode and invisible characters. Restores the original bytes and keeps your edit.",
+  "url": "https://bytedrift.pages.dev/",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Linux, macOS, Windows",
+  "softwareRequirements": "Node.js 22 or later",
+  "softwareVersion": "1.0.0",
+  "license": "https://opensource.org/license/mit",
+  "codeRepository": "https://github.com/UjwalAKrishna/bytedrift",
+  "author": { "@type": "Person", "name": "Ujwal A Krishna" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<script type="module" src="app.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="backdrop" aria-hidden="true"><i class="grid"></i><i class="glow one"></i><i class="glow two"></i><i class="glow three"></i></div>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="./"><img src="logo.svg?v=1" alt="bytedrift" width="149" height="36"></a>
+    <nav aria-label="Primary">
+      <a href="#bytes">Bytes</a>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-gh" href="https://github.com/UjwalAKrishna/bytedrift">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>CLI and git hook</p>
+    <h1 id="hero-title">The diff looks fine. <span class="grad">The bytes do not.</span></h1>
+    <p class="lede">bytedrift finds the encoding, BOM, line-ending and invisible character changes that agents and editors leave behind, and puts the original bytes back without losing your edit.</p>
+    <div class="ring pill">
+      <div class="command">
+        <span class="dollar" aria-hidden="true">$</span>
+        <pre><code id="hero-command">npx bytedrift</code></pre>
+        <button type="button" class="copy" data-copy="hero-command" aria-label="Copy the install command">Copy</button>
+      </div>
+    </div>
+    <p class="actions">
+      <a class="button primary magnetic" href="https://github.com/UjwalAKrishna/bytedrift">View on GitHub</a>
+      <a class="button magnetic" href="#demo">Watch the demo</a>
+    </p>
+    <p class="note">Node.js 22 or later, and git. No runtime dependencies. MIT licence.</p>
+
+    <div id="replay" class="stage">
+      <h2 class="visually-hidden">Replay of the real output</h2>
+      <div class="tilt">
+        <div id="terminal">
+          <p class="fallback">The interactive replay needs JavaScript. Run <code>npx bytedrift</code> in a git repository to see the report.</p>
+        </div>
+      </div>
+      <p class="stage-note">Captured by running git and the CLI on a sample repository. Pick a scene.</p>
+    </div>
+  </section>
+
+  <section id="bytes" class="wrap section">
+    <div class="head" data-reveal>
+      <p class="kicker">The problem</p>
+      <h2>Same text. Different file.</h2>
+      <p>An agent changes one line and saves the whole file its own way. On screen nothing looks wrong. Compilers, batch files and access checks read the bytes.</p>
+    </div>
+    <div class="board glass" id="board" data-reveal>
+      <ul class="specimens">
+        <li class="specimen fixable">
+          <h3>src/Billing.pas <span>encoding</span></h3>
+          <p class="seen">opções</p>
+          <p class="label">Bytes in git</p>
+          <p class="cells"><b>6F</b><b>70</b><b class="own">E7</b><b class="own">F5</b><b>65</b><b>73</b></p>
+          <p class="label">Bytes on disk</p>
+          <div class="now"><p class="cells drifted"><b>6F</b><b>70</b><b class="hit">C3</b><b class="hit">A7</b><b class="hit">C3</b><b class="hit">B5</b><b>65</b><b>73</b></p><p class="cells restored" aria-hidden="true"><b>6F</b><b>70</b><b class="own">E7</b><b class="own">F5</b><b>65</b><b>73</b></p></div>
+          <p class="verdict">The tool saved Windows-1252 as UTF-8. An older compiler then reads opÃ§Ãµes.</p>
+        </li>
+        <li class="specimen fixable">
+          <h3>build.cmd <span>line-endings</span></h3>
+          <p class="seen">7.cmd</p>
+          <p class="label">Bytes in git</p>
+          <p class="cells"><b>37</b><b>2E</b><b>63</b><b>6D</b><b>64</b><b class="own">0D</b><b class="own">0A</b></p>
+          <p class="label">Bytes on disk</p>
+          <div class="now"><p class="cells drifted"><b>37</b><b>2E</b><b>63</b><b>6D</b><b>64</b><b class="hit">0A</b></p><p class="cells restored" aria-hidden="true"><b>37</b><b>2E</b><b>63</b><b>6D</b><b>64</b><b class="own">0D</b><b class="own">0A</b></p></div>
+          <p class="verdict">The tool wrote one LF line into a CRLF file.</p>
+        </li>
+        <li class="specimen fixable">
+          <h3>labels.ini <span>bom</span></h3>
+          <p class="seen">[label</p>
+          <p class="label">Bytes in git</p>
+          <p class="cells"><b class="own">EF</b><b class="own">BB</b><b class="own">BF</b><b>5B</b><b>6C</b><b>61</b><b>62</b><b>65</b><b>6C</b></p>
+          <p class="label">Bytes on disk</p>
+          <div class="now"><p class="cells drifted"><b>5B</b><b>6C</b><b>61</b><b>62</b><b>65</b><b>6C</b></p><p class="cells restored" aria-hidden="true"><b class="own">EF</b><b class="own">BB</b><b class="own">BF</b><b>5B</b><b>6C</b><b>61</b><b>62</b><b>65</b><b>6C</b></p></div>
+          <p class="verdict">The tool dropped the byte order mark. Some programs then assume another encoding.</p>
+        </li>
+        <li class="specimen">
+          <h3>src/auth.js <span>invisible</span></h3>
+          <p class="seen">admin"</p>
+          <p class="label">Bytes in git</p>
+          <p class="cells"><b>61</b><b>64</b><b>6D</b><b>69</b><b>6E</b><b>22</b></p>
+          <p class="label">Bytes on disk</p>
+          <div class="now"><p class="cells drifted"><b>61</b><b>64</b><b>6D</b><b>69</b><b>6E</b><b class="hit">E2</b><b class="hit">80</b><b class="hit">8B</b><b>22</b></p></div>
+          <p class="verdict">The tool added a zero width space, so the comparison never matches.</p>
+        </li>
+      </ul>
+      <div class="tally">
+        <p id="board-tally" role="status"><strong class="bad">4 files</strong> look the same and are not</p>
+        <button type="button" class="button primary" id="board-fix" hidden>bytedrift --fix</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="wrap section">
+    <div class="head" data-reveal>
+      <p class="kicker">Features</p>
+      <h2>It reports what changed, not what you chose.</h2>
+    </div>
+    <div class="bento">
+      <article class="card span4" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/></svg>
+        <h3>Six kinds of hidden change</h3>
+        <p>One line per change, with what it was and what it is now.</p>
+        <table class="findings">
+          <thead><tr><th scope="col">Kind</th><th scope="col">Meaning</th><th scope="col">Restored by <code>--fix</code></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>encoding</code></th><td>UTF-8, UTF-16 or a legacy 8-bit encoding turned into another one</td><td>yes</td></tr>
+            <tr><th scope="row"><code>bom</code></th><td>The byte order mark was added or removed</td><td>yes</td></tr>
+            <tr><th scope="row"><code>line-endings</code></th><td>Lines moved between LF, CRLF and CR, in all or part of the file</td><td>yes</td></tr>
+            <tr><th scope="row"><code>final-newline</code></th><td>The newline at the end of the file was added or removed</td><td>yes</td></tr>
+            <tr><th scope="row"><code>mode</code></th><td>The executable bit changed, or a file became a symlink</td><td>executable bit, Linux and macOS</td></tr>
+            <tr><th scope="row"><code>invisible</code></th><td>New zero-width, bidirectional, control or look-alike space characters</td><td>no, they are text</td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="card span2" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h7M4 12h7M4 18h7M15 8l3-3 3 3M18 5v14"/></svg>
+        <h3>Compared with the base</h3>
+        <p>A repository that has always used CRLF or Windows-1252 is left in peace. Only what changed since the base is reported.</p>
+      </article>
+      <article class="card span2" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg>
+        <h3>Never guesses</h3>
+        <p>A legacy encoding is accepted only when it reproduces the lines nobody edited. Otherwise <code>--fix</code> leaves the file alone and says why.</p>
+      </article>
+      <article class="card span3" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v12M18 9v12M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+        <h3>Knows how git converts line endings</h3>
+        <p>With <code>core.autocrlf</code> or <code>.gitattributes</code>, a CRLF checkout of an LF file is not a finding. <code>--checkout</code> shows files that differ only on disk, which git itself never mentions.</p>
+      </article>
+      <article class="card span3" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M4 12h11M11 8l4 4-4 4"/></svg>
+        <h3>Exit codes for hooks and CI</h3>
+        <dl class="codes">
+          <div><dt>0</dt><dd>Nothing found, or everything restored</dd></div>
+          <div><dt>1</dt><dd>Hidden changes</dd></div>
+          <div><dt>2</dt><dd>Usage or runtime error</dd></div>
+        </dl>
+      </article>
+      <article class="card span3" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h8M5 5l14 14M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg>
+        <h3>What it is not</h3>
+        <ul class="not">
+          <li><strong>Not a formatter.</strong> Indentation and style are left alone.</li>
+          <li><strong>Not a repository scanner.</strong> It looks at changed files only.</li>
+          <li><strong>Not a look-alike letter check.</strong> A Cyrillic letter in a Latin word is not reported.</li>
+        </ul>
+      </article>
+      <article class="card span3" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+        <h3>Small on purpose</h3>
+        <ul class="not">
+          <li><strong>No runtime dependencies.</strong> It needs Node.js 22 or later, and git.</li>
+          <li><strong>No network calls.</strong> It runs git and reads your files.</li>
+          <li><strong>No configuration file.</strong> <code>--skip</code> turns a kind off.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="head" data-reveal>
+      <p class="kicker">How it works</p>
+      <h2>Three steps, one command</h2>
+    </div>
+    <ol class="steps" data-reveal>
+      <li><span class="num" aria-hidden="true">1</span><h3>Read both versions</h3><p>git lists the changed files. bytedrift reads the raw bytes of the base and of your copy.</p></li>
+      <li><span class="num" aria-hidden="true">2</span><h3>Compare conventions</h3><p>Encoding, BOM, line endings, final newline and mode are compared apart from the text, and new invisible characters are located.</p></li>
+      <li><span class="num" aria-hidden="true">3</span><h3>Restore and check</h3><p><code>--fix</code> writes your edit in the original form, after checking that every line is still the same.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap section">
+    <div class="head" data-reveal>
+      <p class="kicker">Examples</p>
+      <h2>Real commands, real output</h2>
+      <p>From the sample repository used in the demo: one edited line in each of four files.</p>
+    </div>
+    <div class="outputs">
+      <figure class="console block wide" data-reveal>
+        <figcaption><code>bytedrift</code></figcaption>
+        <pre tabindex="0"><code>   FILE             CHANGE        WAS           NOW
+ <span class="r">✗</span> build.cmd        line-endings  crlf          mixed (1 of 16 lines)
+ <span class="r">✗</span> labels.ini       bom           bom           none
+ <span class="r">✗</span> src/Billing.pas  encoding      legacy 8-bit  utf-8
+ <span class="r">✗</span> src/Billing.pas  line-endings  crlf          lf
+ <span class="r">✗</span> src/auth.js      invisible     -             U+200B zero width space at 2:30
+
+<span class="r">5 hidden changes</span> in 4 of 4 files compared
+4 can be restored with --fix</code></pre>
+      </figure>
+      <figure class="console block" data-reveal>
+        <figcaption><code>bytedrift --fix</code></figcaption>
+        <pre tabindex="0"><code> <span class="g">✓</span> build.cmd  restored line-endings
+ <span class="g">✓</span> labels.ini  restored bom
+ <span class="g">✓</span> src/Billing.pas  restored encoding, line-endings
+
+   FILE         CHANGE     WAS  NOW
+ <span class="r">✗</span> src/auth.js  invisible  -    U+200B zero width space at 2:30
+
+<span class="r">1 hidden change left</span> in 1 of 4 files compared</code></pre>
+      </figure>
+      <div class="card flags" data-reveal>
+        <h3>Flags</h3>
+        <p><code>bytedrift [base or range] [flags] [-- paths]</code></p>
+        <dl>
+          <div><dt><code>--staged</code></dt><dd>Compare the index with HEAD</dd></div>
+          <div><dt><code>--fix</code></dt><dd>Restore the original bytes</dd></div>
+          <div><dt><code>--legacy-encoding &lt;name&gt;</code></dt><dd>When it cannot be worked out</dd></div>
+          <div><dt><code>--checkout</code></dt><dd>Line endings that differ on disk only</dd></div>
+          <div><dt><code>--skip &lt;kind&gt;</code></dt><dd>Leave a kind out; repeatable</dd></div>
+          <div><dt><code>--json</code></dt><dd>Print the JSON report only</dd></div>
+          <div><dt><code>--install-hook</code></dt><dd>Write a pre-commit hook</dd></div>
+          <div><dt><code>--no-color</code></dt><dd>Disable colour</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="wrap section">
+    <div class="head" data-reveal>
+      <p class="kicker">Install</p>
+      <h2>Run it once, or on every commit</h2>
+    </div>
+    <div class="tabs glass" data-tabs data-reveal>
+      <div class="panel" id="panel-npx">
+        <h3>npx</h3>
+        <p>Run it once, with nothing to install first.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-npx">npx bytedrift</code></pre>
+          <button type="button" class="copy" data-copy="snippet-npx" aria-label="Copy the npx snippet">Copy</button>
+        </div>
+      </div>
+      <div class="panel" id="panel-hook">
+        <h3>git hook</h3>
+        <p>Writes <code>.git/hooks/pre-commit</code>. An existing hook is never replaced.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-hook">npx bytedrift --install-hook</code></pre>
+          <button type="button" class="copy" data-copy="snippet-hook" aria-label="Copy the git hook snippet">Copy</button>
+        </div>
+      </div>
+      <div class="panel" id="panel-precommit">
+        <h3>pre-commit</h3>
+        <p>For the pre-commit framework. Checks staged changes.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-precommit">repos:
+  - repo: https://github.com/UjwalAKrishna/bytedrift
+    rev: v1.0.0
+    hooks:
+      - id: bytedrift</code></pre>
+          <button type="button" class="copy" data-copy="snippet-precommit" aria-label="Copy the pre-commit snippet">Copy</button>
+        </div>
+      </div>
+      <div class="panel" id="panel-ci">
+        <h3>CI</h3>
+        <p>Steps for a GitHub Actions job that runs on pull requests.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-ci">- uses: actions/checkout@v7
+  with:
+    fetch-depth: 0
+- uses: actions/setup-node@v7
+  with:
+    node-version: 24
+- run: npx --yes bytedrift@1 "origin/${{ github.base_ref }}...HEAD"</code></pre>
+          <button type="button" class="copy" data-copy="snippet-ci" aria-label="Copy the CI snippet">Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" class="wrap section">
+    <div class="head" data-reveal>
+      <p class="kicker">Demo</p>
+      <h2>Watch it run</h2>
+    </div>
+    <div class="video ring" data-reveal>
+      <video controls muted playsinline preload="metadata" poster="poster.jpg?v=1" width="1920" height="1080">
+        <source src="demo.mp4?v=1" type="video/mp4">
+        <p>Your browser cannot play this video. <a href="demo.mp4?v=1">Download the demo (MP4)</a>.</p>
+      </video>
+    </div>
+  </section>
+
+  <section id="faq" class="wrap section narrow">
+    <div class="head" data-reveal>
+      <p class="kicker">FAQ</p>
+      <h2>Common questions</h2>
+    </div>
+    <div class="faq" data-reveal>
+      <details><summary>Can <code>--fix</code> damage my file?</summary><p>It decodes the new bytes again before writing. The lines must equal those on disk, and the file must no longer differ from its base in any reported way. If not, nothing is written. Binary files are never written to.</p></details>
+      <details><summary>Why does it not remove invisible characters?</summary><p>They are part of the text, and some are there on purpose. The report gives code point, line and column so that you can decide.</p></details>
+      <details><summary>What if a tool replaced characters with question mark symbols?</summary><p>If they became U+FFFD, the original characters are no longer in the file. bytedrift reports the loss and refuses to fix it. Take the file from git.</p></details>
+      <details><summary>Does it work with files that git converts on checkout?</summary><p>Yes. The working tree is compared in the form git would commit, following <code>core.autocrlf</code>, <code>.gitattributes</code> and <code>working-tree-encoding</code>. Files with a git filter, such as Git LFS, are skipped.</p></details>
+      <details><summary>Which legacy encodings can it restore?</summary><p>Windows, ISO 8859, KOI8 and Mac code pages, Shift_JIS, EUC-JP, GBK, Big5 and EUC-KR. A change from one of them to another is not detected, because the bytes do not say which one they are.</p></details>
+      <details><summary>Does it only work with coding agents?</summary><p>No. It compares files with git, so it does not matter which editor, script or agent changed them.</p></details>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="cta-title">
+    <div class="ring cta" data-reveal>
+      <div class="cta-inner">
+        <h2 id="cta-title">Check the bytes before you commit.</h2>
+        <p>A small file that bytedrift gets wrong is the most useful bug report.</p>
+        <div class="console compact">
+          <pre tabindex="0"><code id="cta-command">npx bytedrift</code></pre>
+          <button type="button" class="copy" data-copy="cta-command" aria-label="Copy the npx command">Copy</button>
+        </div>
+        <p class="actions">
+          <a class="button primary magnetic" href="https://github.com/UjwalAKrishna/bytedrift">View on GitHub</a>
+          <a class="button magnetic" href="https://github.com/UjwalAKrishna/bytedrift/issues">Report an issue</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>bytedrift is released under the <a href="https://github.com/UjwalAKrishna/bytedrift/blob/main/LICENSE">MIT licence</a>.</p>
+    <ul>
+      <li><a href="https://github.com/UjwalAKrishna/bytedrift">GitHub</a></li>
+      <li><a href="https://www.npmjs.com/package/bytedrift">npm</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/bytedrift/issues">Issues</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/bytedrift/releases">Releases</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/bytedrift#readme">Documentation</a></li>
+    </ul>
+  </div>
+</footer>
+<p id="status" class="visually-hidden" role="status"></p>
+</body>
+</html>
