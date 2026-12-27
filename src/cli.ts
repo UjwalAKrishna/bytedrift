@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { type Finding, KINDS, type Kind } from "./compare.ts";
 import { type FileDrift, type Scan, scan } from "./drift.ts";
@@ -197,7 +197,9 @@ function run(args: string[]): number {
   const cwd = process.cwd();
   const root = repositoryRoot(cwd);
   if (options["install-hook"]) {
-    process.stdout.write(`Wrote ${installHook(root)}\n`);
+    process.stdout.write(
+      `Wrote ${relative(root, installHook(root)).replaceAll("\\", "/")}\n`,
+    );
     return 0;
   }
   const target = resolveTarget(cwd, options.revision, options.staged);
