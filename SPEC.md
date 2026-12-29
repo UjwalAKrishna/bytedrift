@@ -73,9 +73,9 @@ Exit codes: `0` nothing to report (or everything was fixed), `1` findings remain
 {
   "version": 1,
   "root": "/path/to/repo",
-  "base": "HEAD",
+  "base": "<commit id>",
   "target": "working tree",
-  "summary": { "compared": 4, "findings": 5, "files": 3, "fixed": 0, "refused": 0, "checkoutOnly": 0 },
+  "summary": { "compared": 4, "findings": 5, "files": 4, "fixed": 0, "refused": 0, "checkoutOnly": 0 },
   "findings": [
     { "file": "src/a.pas", "kind": "encoding", "from": "legacy 8-bit", "to": "utf-8", "fixable": true }
   ],
